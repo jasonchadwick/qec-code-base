@@ -6,7 +6,7 @@ import numpy as np
 from qec_code.QECCode import QECCode
 
 
-class GBCode(QECCode):
+class BBCode(QECCode):
     def __init__(
             self,
             l: int,
