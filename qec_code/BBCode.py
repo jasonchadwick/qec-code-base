@@ -14,6 +14,13 @@ class BBCode(QECCode):
             a_orders: tuple[list[int], list[int]],
             b_orders: tuple[list[int], list[int]],
         ):
+        """
+        
+        Known constructions (more can be found at e.g. Table 1 of arXiv:2311.16980)
+        - l=6, m=6, a_orders=([3], [1,2]), b_orders=([1, 2], [3]) gives a (72, 12, 6) code
+        - l=12, m=6, a_orders=([3], [1, 2]), b_orders=([1, 2], [3]) gives a (144, 12, 12) code
+        - l=12, m=12, a_orders=([3], [2, 7]), b_orders=([1, 2], [3]) gives a (288, 12, 18) code
+        """
         orders = {x: l, y: m}
         poly_a = 0
         for a_ord in a_orders[0]:

@@ -7,6 +7,7 @@ from qec_code.RotatedSurfaceCode import RotatedSurfaceCode
 from qec_code.DoubleSurfaceCode import DoubleSurfaceCode, LatticeSurgeryExperiment, TransversalCNOTExperiment
 from qec_code.HGPCode import HGPCode
 from qec_code.SHYPSCode import SHYPSCode
+from qec_code.BBCode import BBCode
 
 
 P_G = 1e-3
@@ -307,3 +308,80 @@ class TestSHYPSCode:
         Lx, Lz = code.compute_logical_operators()
         assert Lx.shape[1] == code.K
         assert Lz.shape[1] == code.K
+
+
+# ---------------------------------------------------------------------------
+# BBCode (bivariate bicycle codes)
+# ---------------------------------------------------------------------------
+
+class TestBBCode:
+    def test_construction(self):
+        # l=3, m=3: num_data = 2*l*m = 18
+        code = BBCode(l=3, m=3, a_orders=([1], [1]), b_orders=([1], []))
+        assert code.num_data == 2 * 3 * 3
+
+    def test_hx_hz_shapes(self):
+        code = BBCode(l=3, m=3, a_orders=([1], [1]), b_orders=([1], []))
+        Hx = code.get_Hx()
+        Hz = code.get_Hz()
+        assert Hx.shape[1] == code.num_data
+        assert Hz.shape[1] == code.num_data
+
+    def test_checks_populated(self):
+        code = BBCode(l=3, m=3, a_orders=([1], [1]), b_orders=([1], []))
+        assert all(len(c) > 0 for c in code.X_checks)
+        assert all(len(c) > 0 for c in code.Z_checks)
+
+    def test_qubit_coords(self):
+        code = BBCode(l=3, m=3, a_orders=([1], [1]), b_orders=([1], []))
+        assert len(code.qubit_coords) == code.num_data
+
+    def test_compute_logical_operators(self):
+        code = BBCode(l=3, m=3, a_orders=([1], [1]), b_orders=([1], []))
+        Lx, Lz = code.compute_logical_operators()
+        k = code.qldpc_code.dimension
+        assert Lx.shape[0] == k
+        assert Lz.shape[0] == k
+
+    def test_known_parameters_72_12_6(self):
+        # [[72, 12, 6]] bivariate bicycle code — arXiv:2308.07915, Table 1
+        # A = x^3 + y + y^2, B = y^3 + x + x^2, l=6, m=6
+        code = BBCode(l=6, m=6, a_orders=([3], [1, 2]), b_orders=([1, 2], [3]))
+        assert code.num_data == 72
+        assert code.qldpc_code.dimension == 12
+
+    def test_to_qldpc_code_object(self):
+        code = BBCode(l=3, m=3, a_orders=([1], [1]), b_orders=([1], []))
+        qldpc_obj = code.to_qldpc_code_object()
+        assert qldpc_obj is code.qldpc_code
+
+
+# ---------------------------------------------------------------------------
+# HGPCode — simplex_code constructor
+# ---------------------------------------------------------------------------
+
+class TestHGPCodeSimplex:
+    def test_construction(self):
+        # [[2*(2^3-1)^2, 2*3^2, 2^(3-1)]] = [[98, 18, 4]]
+        code = HGPCode.simplex_code(3)
+        assert code.num_data == 2 * (2**3 - 1)**2  # 98
+
+    def test_code_parameters(self):
+        code = HGPCode.simplex_code(3)
+        N, K, D = code.compute_code_parameters()
+        assert N == 98
+        assert K == 18
+        assert D == 4
+
+    @pytest.mark.parametrize("basis", ["X", "Z"])
+    def test_get_stim(self, basis):
+        code = HGPCode.simplex_code(3)
+        circ = code.get_stim(basis=basis, rounds=1, p_g=P_G, p_m=P_M)
+        assert isinstance(circ, stim.Circuit)
+        assert_valid_dem(circ)
+
+    def test_get_stim_with_idle(self):
+        code = HGPCode.simplex_code(3)
+        circ = code.get_stim(basis='Z', rounds=1, p_g=P_G, p_m=P_M, idle_per_round=1e-4)
+        assert_valid_dem(circ)
+
