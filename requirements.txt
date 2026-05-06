@@ -1,0 +1,9 @@
+numpy
+scipy
+stim
+sinter
+networkx
+ldpc
+beliefmatching
+quits
+pytest
