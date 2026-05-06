@@ -16,6 +16,8 @@ dependencies = [
     "ldpc",
     "beliefmatching",
     "quits",
+    "qldpc",
+    "sympy",
 ]
 
 [tool.setuptools.packages.find]

@@ -6,4 +6,6 @@ networkx
 ldpc
 beliefmatching
 quits
+qldpc
+sympy
 pytest
